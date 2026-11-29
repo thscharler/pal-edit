@@ -10,7 +10,7 @@ use rat_widget::choice::{Choice, ChoiceState};
 use rat_widget::clipper::{Clipper, ClipperState};
 use rat_widget::combobox::{Combobox, ComboboxState};
 use rat_widget::event::{
-    ChoiceOutcome, HandleEvent, MouseOnly, Outcome, Popup, Regular, TextOutcome, event_flow,
+    ChoiceOutcome, HandleEvent, MouseOnly, Outcome, Regular, TextOutcome, event_flow,
 };
 use rat_widget::focus::{FocusBuilder, FocusFlag, HasFocus, Navigation};
 use rat_widget::layout::LayoutForm;
@@ -444,7 +444,7 @@ pub fn event(event: &Event, state: &mut PaletteEdit, ctx: &mut Global) -> Result
     let r = 'f: {
         for (n, s) in state.aliased.iter_mut() {
             event_flow!(
-                break 'f match s.handle(event, Popup) {
+                break 'f match s.handle(event, Regular) {
                     ChoiceOutcome::Value => {
                         if *n == Color::CONTAINER_BASE_BG {
                             ctx.queue_event(PalEvent::ContainerBase(s.value()));
@@ -455,7 +455,7 @@ pub fn event(event: &Event, state: &mut PaletteEdit, ctx: &mut Global) -> Result
                 }
             )
         }
-        event_flow!(break 'f state.theme.handle(event, Popup));
+        event_flow!(break 'f state.theme.handle(event, Regular));
 
         event_flow!(break 'f state.theme_name.handle(event, Regular));
         event_flow!(break 'f state.name.handle(event, Regular));

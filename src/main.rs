@@ -41,8 +41,7 @@ use rat_theme4::{
     RatWidgetColor, StyleName, WidgetStyle, create_palette_theme, create_salsa_theme,
 };
 use rat_widget::event::{
-    FileOutcome, HandleEvent, MenuOutcome, Outcome, Popup, Regular, SliderOutcome, ct_event,
-    event_flow,
+    FileOutcome, HandleEvent, MenuOutcome, Outcome, Regular, SliderOutcome, ct_event, event_flow,
 };
 use rat_widget::file_dialog::FileDialogState;
 use rat_widget::focus::{FocusBuilder, FocusFlag, HasFocus, Navigation};

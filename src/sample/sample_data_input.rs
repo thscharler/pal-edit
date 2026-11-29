@@ -10,9 +10,7 @@ use rat_widget::choice::{Choice, ChoiceState};
 use rat_widget::clipper::{Clipper, ClipperState};
 use rat_widget::combobox::{Combobox, ComboboxState};
 use rat_widget::date_input::{DateInput, DateInputState};
-use rat_widget::event::{
-    ButtonOutcome, ChoiceOutcome, HandleEvent, Outcome, Popup, Regular, event_flow,
-};
+use rat_widget::event::{ButtonOutcome, ChoiceOutcome, HandleEvent, Outcome, Regular, event_flow};
 use rat_widget::focus::{FocusBuilder, FocusFlag, HasFocus, Navigation};
 use rat_widget::layout::LayoutForm;
 use rat_widget::number_input::{NumberInput, NumberInputState};
@@ -330,7 +328,7 @@ pub fn event(
     state: &mut SampleDataInput,
     ctx: &mut Global,
 ) -> Result<Outcome, Error> {
-    event_flow!(match state.choice.handle(event, Popup) {
+    event_flow!(match state.choice.handle(event, Regular) {
         ChoiceOutcome::Changed => {
             ChoiceOutcome::Changed
         }
@@ -339,7 +337,7 @@ pub fn event(
         }
         r => r,
     });
-    event_flow!(state.combobox.handle(event, Popup));
+    event_flow!(state.combobox.handle(event, Regular));
 
     event_flow!(match state.button.handle(event, Regular) {
         ButtonOutcome::Pressed => {

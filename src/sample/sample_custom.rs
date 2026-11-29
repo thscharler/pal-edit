@@ -2,7 +2,7 @@ use crate::Global;
 use anyhow::Error;
 use rat_theme4::WidgetStyle;
 use rat_widget::choice::{Choice, ChoiceState};
-use rat_widget::event::{HandleEvent, Outcome, Popup, Regular, event_flow};
+use rat_widget::event::{HandleEvent, Outcome, Regular, event_flow};
 use rat_widget::focus::{FocusBuilder, FocusFlag, HasFocus};
 use rat_widget::form::{Form, FormState};
 use rat_widget::layout::LayoutForm;
@@ -238,12 +238,12 @@ fn style_opt(fg: Option<String>, bg: Option<String>, ctx: &mut Global) -> Style 
 }
 
 pub fn event(event: &Event, state: &mut SampleCustom, _ctx: &mut Global) -> Result<Outcome, Error> {
-    event_flow!(state.fg_1.handle(event, Popup));
-    event_flow!(state.bg_1.handle(event, Popup));
-    event_flow!(state.fg_2.handle(event, Popup));
-    event_flow!(state.bg_2.handle(event, Popup));
-    event_flow!(state.fg_3.handle(event, Popup));
-    event_flow!(state.bg_3.handle(event, Popup));
+    event_flow!(state.fg_1.handle(event, Regular));
+    event_flow!(state.bg_1.handle(event, Regular));
+    event_flow!(state.fg_2.handle(event, Regular));
+    event_flow!(state.bg_2.handle(event, Regular));
+    event_flow!(state.fg_3.handle(event, Regular));
+    event_flow!(state.bg_3.handle(event, Regular));
 
     event_flow!(state.para1.handle(event, Regular));
     event_flow!(state.para2.handle(event, Regular));

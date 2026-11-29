@@ -12,7 +12,7 @@ use crate::sample::{
 use anyhow::Error;
 use pure_rust_locales::Locale;
 use rat_theme4::{StyleName, WidgetStyle};
-use rat_widget::event::{HandleEvent, Outcome, Popup, Regular, event_flow};
+use rat_widget::event::{HandleEvent, Outcome, Regular, event_flow};
 use rat_widget::focus::{Focus, FocusBuilder, FocusFlag, HasFocus, Navigation};
 use rat_widget::menu::{Menubar, MenubarState, StaticMenu};
 use rat_widget::popup::Placement;
@@ -247,7 +247,7 @@ pub fn render(
 }
 
 pub fn event(event: &Event, state: &mut ShowSample, ctx: &mut Global) -> Result<Outcome, Error> {
-    event_flow!(state.menu.handle(event, Popup));
+    event_flow!(state.menu.handle(event, Regular));
 
     event_flow!(match state.tabs.selected() {
         Some(0) => {

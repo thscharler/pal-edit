@@ -4,7 +4,7 @@ use rat_theme4::WidgetStyle;
 use rat_theme4::palette::{ColorIdx, Colors};
 use rat_widget::checkbox::{Checkbox, CheckboxState};
 use rat_widget::choice::{Choice, ChoiceState};
-use rat_widget::event::{HandleEvent, Outcome, Popup, Regular, event_flow};
+use rat_widget::event::{HandleEvent, Outcome, Regular, event_flow};
 use rat_widget::focus::{FocusBuilder, FocusFlag, HasFocus};
 use rat_widget::paragraph::{Paragraph, ParagraphState};
 use rat_widget::scrolled::Scroll;
@@ -147,8 +147,8 @@ pub fn event(
     state: &mut SampleReadability,
     _ctx: &mut Global,
 ) -> Result<Outcome, Error> {
-    event_flow!(state.bg_color.handle(event, Popup));
-    event_flow!(state.fg_color.handle(event, Popup));
+    event_flow!(state.bg_color.handle(event, Regular));
+    event_flow!(state.fg_color.handle(event, Regular));
     event_flow!(state.high_contrast.handle(event, Regular));
     event_flow!(state.para.handle(event, Regular));
     Ok(Outcome::Continue)
