@@ -66,7 +66,7 @@ impl HasFocus for SampleDialogState {
     }
 
     fn focus(&self) -> FocusFlag {
-        self.container.focus()
+        self.container.clone()
     }
 
     fn area(&self) -> Rect {

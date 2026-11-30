@@ -576,7 +576,7 @@ pub fn event(
             _ => {}
         }
 
-        event_flow!(match state.menu.handle(event, Popup) {
+        event_flow!(match state.menu.handle(event, Regular) {
             MenuOutcome::MenuActivated(0, 0) => {
                 proc::new_pal(state, ctx)?;
                 Control::Changed

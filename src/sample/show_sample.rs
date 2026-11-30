@@ -181,6 +181,7 @@ pub fn render(
     })
     .styles(ctx.show_theme.style(WidgetStyle::MENU))
     .popup_placement(Placement::Below)
+    .popup_boundary(area)
     .into_widgets();
     menu.render(l0[3], buf, &mut state.menu);
 
