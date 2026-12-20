@@ -39,12 +39,12 @@ ratatui-core = { version = "0.1", features = ["std", "layout-cache"] }
 ratatui-widgets = { version = "0.3", features = ["std", "unstable-rendered-line-info"] }
 ratatui-crossterm = { version = "0.1" }
 
-rat-salsa = { version = "4.0", features = ["dialog", "dialog_widgets"], optional = true }
-rat-salsa-wgpu = { version = "1.0", features = ["dialog", "dialog_widgets", "fallback_font", "font_resize"], optional = true }
+rat-salsa = { version = "4.1", features = ["dialog", "dialog_widgets"], optional = true }
+rat-salsa-wgpu = { version = "1.1", features = ["dialog", "dialog_widgets", "fallback_font", "font_resize"], optional = true }
 
-rat-widget = { version = "3.2", features = ["user_directories"] }
-rat-widget-extra = { version = "2.1", features = ["color-input"] }
-rat-theme4 = { version = "4", features = ["serde", "color-input"] }
+rat-widget = { version = "4.0", features = ["user_directories"] }
+rat-widget-extra = { version = "2.2", features = ["color-input"] }
+rat-theme4 = { version = "5", features = ["serde", "color-input"] }
 
 [[bin]]
 name = "paledit-wgpu"
