@@ -1,6 +1,6 @@
 [package]
 name = "pal-edit"
-version = "2.0.4"
+version = "2.1.0"
 edition = "2024"
 authors = ["thscharler <thscharler@gmail.com>"]
 description = "edit and preview for rat-theme4 color palettes."

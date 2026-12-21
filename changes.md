@@ -1,6 +1,14 @@
+# 2.1.0
+
+* saves font, font-size, window-bounds and theme.
+* F8/Shift+F8 change the theme.
+* Ctrl+F8/Ctrl+Shift+F8 change the font.
+* Ctrl+Scroll change font-size.
+
 # 2.0.2
 
-* do some rat-salsa-wgpu. all commented out to be able to publish to crates.io
+* do some rat-salsa-wgpu. all commented out to be able to publish to
+  crates.io
 
 # 2.0.1
 
