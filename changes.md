@@ -1,5 +1,5 @@
 # 2.1.0
-
+ 
 * saves font, font-size, window-bounds and theme.
 * F8/Shift+F8 change the theme.
 * Ctrl+F8/Ctrl+Shift+F8 change the font.
