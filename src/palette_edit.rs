@@ -246,6 +246,7 @@ impl HasFocus for PaletteEdit {
 impl HasScreenCursor for PaletteEdit {
     fn screen_cursor(&self) -> Option<(u16, u16)> {
         None.or(self.theme_name.screen_cursor())
+            .or(self.theme.screen_cursor())
             .or(self.name.screen_cursor())
             .or(self.doc.screen_cursor())
             .or(self.dark.screen_cursor())

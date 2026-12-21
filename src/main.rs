@@ -34,11 +34,13 @@ use rat_salsa::event::winit_to_crossterm_event;
 use rat_salsa::poll::PollCrossterm;
 use rat_salsa::poll::PollRendered;
 use rat_salsa::{Control, RunConfig, SalsaAppContext, SalsaContext, run_tui};
+#[cfg(feature = "wgpu")]
+use rat_salsa_wgpu::backend::font::installed_mono_fonts;
 use rat_theme4::palette::{ColorIdx, Colors};
 use rat_theme4::theme::SalsaTheme;
 use rat_theme4::themes::create_fallback;
 use rat_theme4::{
-    RatWidgetColor, StyleName, WidgetStyle, create_palette_theme, create_salsa_theme,
+    RatWidgetColor, StyleName, WidgetStyle, create_palette_theme, create_salsa_theme, salsa_themes,
 };
 use rat_widget::event::{
     FileOutcome, HandleEvent, MenuOutcome, Outcome, Regular, SliderOutcome, ct_event, event_flow,
@@ -77,7 +79,15 @@ fn main() -> Result<(), Error> {
     set_global_clipboard(CliClipboard::default());
 
     let config = Config::load(arg.0, arg.1)?;
-    let theme = create_salsa_theme("Shell");
+    #[cfg(feature = "wgpu")]
+    let font = config.font.clone();
+    #[cfg(feature = "wgpu")]
+    let font_size = config.font_size;
+    #[cfg(feature = "wgpu")]
+    let window = config.window.clone();
+    let theme = create_salsa_theme(&config.theme);
+    #[cfg(feature = "wgpu")]
+    let bg_color = theme.style(Color::CONTAINER_BASE_BG);
     let mut global = Global::new(config, theme);
     let mut state = Scenery::new(&global.cfg);
 
@@ -91,13 +101,20 @@ fn main() -> Result<(), Error> {
         #[cfg(feature = "wgpu")]
         RunConfig::new()?
             .window_title("paledit")
-            // .font_family("FiraCode Nerd Font Mono")
-            .font_family("Courier Prime")
-            .font_size(22)
+            .font_family(font)
+            .font_size(font_size)
+            .bg_color(bg_color)
+            .window_bounds(window.parse().unwrap_or_default())
             .poll(PollRendered),
         #[cfg(feature = "term")]
-        RunConfig::default()?.poll(PollCrossterm).poll(PollRendered),
+        RunConfig::default()? //
+            .poll(PollCrossterm)
+            .poll(PollRendered),
     )?;
+
+    if global.cfg.save {
+        _ = global.cfg.store();
+    }
 
     Ok(())
 }
@@ -193,6 +210,15 @@ pub struct Config {
     pub loc: Locale,
     pub open_path: Vec<PathBuf>,
     pub extra_alias: Vec<String>,
+
+    pub theme: String,
+    pub font: String,
+    pub font_size: u32,
+    pub window: String,
+
+    pub aliases: Vec<String>,
+
+    pub save: bool,
 }
 
 impl Config {
@@ -215,7 +241,18 @@ impl Config {
         let loc = loc.replace("-", "_");
         let loc = Locale::try_from(loc.as_str()).expect("locale");
 
+        let mut aliases = Vec::new();
         let mut extra_alias = Vec::new();
+        let mut theme = "Shell".to_string();
+        #[cfg(feature = "wgpu")]
+        let mut font = installed_mono_fonts()
+            .first()
+            .expect("monofont")
+            .to_string();
+        #[cfg(feature = "term")]
+        let mut font = "".to_string();
+        let mut font_size = 14;
+        let mut window = "50:50+400+300".to_string();
 
         if let Some(cfg_dir) = config_dir() {
             let cfg_path = cfg_dir.join("pal-edit");
@@ -230,9 +267,32 @@ impl Config {
                 }
 
                 if let Some(map) = ini.get_map_ref().get("aliases") {
-                    for alias in map.keys() {
-                        extra_alias.push(alias.trim().into());
+                    for v in map.keys() {
+                        aliases.push(v.trim().into());
+                        extra_alias.push(v.trim().into());
                     }
+                }
+                if let Some(v) = ini.get("application", "font")
+                    && !v.is_empty()
+                {
+                    font = v;
+                } else {
+                    #[cfg(feature = "wgpu")]
+                    {
+                        font = installed_mono_fonts()
+                            .first()
+                            .expect("monofont")
+                            .to_string();
+                    }
+                }
+                if let Some(v) = ini.get("application", "font-size") {
+                    font_size = v.parse().unwrap_or(14u32);
+                }
+                if let Some(v) = ini.get("application", "theme") {
+                    theme = v;
+                }
+                if let Some(v) = ini.get("application", "window") {
+                    window = v;
                 }
             } else {
                 create_dir_all(cfg_path)?;
@@ -272,7 +332,33 @@ impl Config {
             loc,
             open_path,
             extra_alias,
+            theme,
+            font,
+            font_size,
+            window,
+            aliases,
+            save: false,
         })
+    }
+
+    pub fn store(&self) -> Result<(), Error> {
+        if let Some(cfg_dir) = config_dir() {
+            let cfg_path = cfg_dir.join("pal-edit");
+            let cfg_file = cfg_path.join("pal-edit.ini");
+
+            let mut ini = Ini::new();
+            for v in &self.aliases {
+                ini.set("aliases", v, None);
+            }
+            ini.set("application", "font", Some(self.font.clone()));
+            ini.set("application", "font-size", Some(self.font_size.to_string()));
+            ini.set("application", "theme", Some(self.theme.clone()));
+            ini.set("application", "window", Some(self.window.to_string()));
+
+            ini.write(cfg_file)?;
+        }
+
+        Ok(())
     }
 }
 
@@ -557,7 +643,14 @@ pub fn event(
 ) -> Result<Control<PalEvent>, Error> {
     if let PalEvent::Event(event) = event {
         event_flow!(match &event {
-            ct_event!(resized) => Control::Changed,
+            ct_event!(resized) => {
+                #[cfg(feature = "wgpu")]
+                {
+                    ctx.cfg.window = ctx.window_bounds().to_string();
+                    ctx.cfg.save = true;
+                }
+                Control::Changed
+            }
             ct_event!(key press CONTROL-'q') => Control::Quit,
             _ => Control::Continue,
         });
@@ -600,9 +693,103 @@ pub fn event(
             ct_event!(keycode press F(12)) => save_pal_dlg(state, ctx)?,
             ct_event!(key press CONTROL-'e') => export_rs_dlg(state, ctx)?,
             ct_event!(key press CONTROL-'p') => export_patch_dlg(state, ctx)?,
-            ct_event!(keycode press F(7)) => open_prev_pal(state, ctx)?,
-            ct_event!(keycode press F(8)) => open_next_pal(state, ctx)?,
+            ct_event!(keycode press F(4)) => open_prev_pal(state, ctx)?,
+            ct_event!(keycode press F(5)) => open_next_pal(state, ctx)?,
             ct_event!(keycode press F(1)) => help(ctx)?,
+
+            ct_event!(keycode press F(8)) => {
+                let themes = salsa_themes();
+                let pos = themes
+                    .iter()
+                    .position(|v| *v == ctx.theme.name())
+                    .unwrap_or(0);
+                let pos = (pos + 1) % themes.len();
+                ctx.theme = create_salsa_theme(&themes[pos]);
+                ctx.set_bg_color(ctx.theme.style(Color::CONTAINER_BASE_BG));
+                ctx.cfg.theme = themes[pos].to_string();
+                ctx.cfg.save = true;
+                Control::Changed
+            }
+            ct_event!(keycode press SHIFT-F(8)) => {
+                let themes = salsa_themes();
+                let pos = themes
+                    .iter()
+                    .position(|v| *v == ctx.theme.name())
+                    .unwrap_or(0);
+                let pos = if pos == 0 {
+                    themes.len().saturating_sub(1)
+                } else {
+                    pos - 1
+                };
+                ctx.theme = create_salsa_theme(&themes[pos]);
+                ctx.set_bg_color(ctx.theme.style(Color::CONTAINER_BASE_BG));
+                ctx.cfg.theme = themes[pos].to_string();
+                ctx.cfg.save = true;
+                Control::Changed
+            }
+            #[cfg(feature = "wgpu")]
+            ct_event!(keycode press CONTROL-F(8)) => {
+                let font = ctx.font_family();
+                let installed = installed_mono_fonts();
+
+                let idx = installed.iter().position(|v| v == &font);
+                let new_idx = if let Some(idx) = idx {
+                    if idx + 1 >= installed.len() {
+                        0
+                    } else {
+                        idx + 1
+                    }
+                } else {
+                    0
+                };
+                _ = ctx.set_font_family(installed[new_idx].as_str());
+                ctx.cfg.font = installed[new_idx].clone();
+                ctx.cfg.save = true;
+                Control::Changed
+            }
+            #[cfg(feature = "wgpu")]
+            ct_event!(keycode press CONTROL_SHIFT-F(8)) => {
+                let font = ctx.font_family();
+                let installed = installed_mono_fonts();
+
+                let idx = installed.iter().position(|v| v == &font);
+                let new_idx = if let Some(idx) = idx {
+                    if idx == 0 {
+                        installed.len().saturating_sub(1)
+                    } else {
+                        idx - 1
+                    }
+                } else {
+                    0
+                };
+                _ = ctx.set_font_family(installed[new_idx].as_str());
+                ctx.cfg.font = installed[new_idx].clone();
+                ctx.cfg.save = true;
+                Control::Changed
+            }
+            #[cfg(feature = "wgpu")]
+            ct_event!(scroll CONTROL up for x,y) => {
+                let mut font_size = ctx.cfg.font_size;
+                if font_size > 7 {
+                    font_size -= 1;
+                }
+                ctx.set_font_size(font_size);
+                ctx.cfg.font_size = font_size;
+                ctx.cfg.save = true;
+                debug!("font-size {}", ctx.cfg.font_size);
+                Control::Changed
+            }
+            #[cfg(feature = "wgpu")]
+            ct_event!(scroll CONTROL down for x,y) => {
+                let mut font_size = ctx.cfg.font_size;
+                font_size += 1;
+                ctx.set_font_size(font_size);
+                ctx.cfg.font_size = font_size;
+                ctx.cfg.save = true;
+                debug!("font-size {}", ctx.cfg.font_size);
+                Control::Changed
+            }
+
             _ => Control::Continue,
         });
 
