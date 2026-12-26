@@ -42,7 +42,7 @@ ratatui-crossterm = { version = "0.1" }
 rat-salsa = { version = "5.0", features = ["dialog_widgets"], optional = true }
 rat-salsa-wgpu = { version = "2.0", features = ["dialog_widgets", "fallback_font"], optional = true }
 
-rat-widget = { version = "4.0", features = ["user_directories"] }
+rat-widget = { version = "4.1", features = ["user_directories"] }
 rat-widget-extra = { version = "2.2", features = ["color-input"] }
 rat-theme4 = { version = "5", features = ["serde", "color-input"] }
 
